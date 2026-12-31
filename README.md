@@ -23,7 +23,7 @@ KantiTts.SynthesizeWavToStream("Your coffee is ready.", file);
 
 # Platforms
 
-`Kanti.Net` contains only managed code. Install `Stef.Kanti.Net` plus the native package(s) for the platforms you target; these are community packages and can be used together.
+`Kanti.Net.Kanti.Net` contains only managed code. Install the native package(s) for the platforms you target; these are community packages and can be used together.
 
 ```bash
 dotnet add package Stef.Kanti.Net

@@ -20,5 +20,5 @@ popd
 exit /b %RESULT%
 
 :novs
-echo error : Kanti.Net needs the MSVC x64 C++ build tools (Visual Studio workload "Desktop development with C++").
+echo error : Stef.Kanti.Net needs the MSVC x64 C++ build tools (Visual Studio workload "Desktop development with C++").
 exit /b 1
