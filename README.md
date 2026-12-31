@@ -31,11 +31,11 @@ dotnet add package Stef.Kanti.Native.Windows   # Windows x64
 dotnet add package Stef.Kanti.Native.Linux     # Linux x64 (glibc)
 ```
 
-| NuGet package                 | Platform          | Native library                       |
-|-------------------------------|-------------------|--------------------------------------|
-| `Stef.Kanti.Net`              | Managed wrapper   | —                                    |
-| `Stef.Kanti.Native.Windows`   | Windows x64       | `runtimes/win-x64/native/kanti.dll`   |
-| `Stef.Kanti.Native.Linux`     | Linux x64 (glibc) | `runtimes/linux-x64/native/libkanti.so` |
+| Name | NuGet | Platform | Native library |
+|:-----|:------|:---------|:---------------|
+| `Stef.Kanti.Net` | [![NuGet](https://img.shields.io/nuget/v/Stef.Kanti.Net)](https://www.nuget.org/packages/Stef.Kanti.Net) | Managed wrapper | — |
+| `Stef.Kanti.Native.Windows` | [![NuGet](https://img.shields.io/nuget/v/Stef.Kanti.Native.Windows)](https://www.nuget.org/packages/Stef.Kanti.Native.Windows) | Windows x64 | `runtimes/win-x64/native/kanti.dll` |
+| `Stef.Kanti.Native.Linux` | [![NuGet](https://img.shields.io/nuget/v/Stef.Kanti.Native.Linux)](https://www.nuget.org/packages/Stef.Kanti.Native.Linux) | Linux x64 (glibc) | `runtimes/linux-x64/native/libkanti.so` |
 
 
 ## Running the sample
@@ -51,6 +51,14 @@ On Linux through WSL:
 ```bash
 wsl -e dotnet run --project ConsoleAppKanti -- "Hello from Linux."
 ```
+
+`ConsoleAppKantiUsingNuGet` is the equivalent example using the `0.0.1-preview-01` NuGet packages instead of project references. Once those packages are available on nuget.org, run it with:
+
+```bash
+dotnet run --project ConsoleAppKantiUsingNuGet -- "Your coffee is ready."
+```
+
+The NuGet example is kept outside the solution so solution builds do not depend on packages that have not yet been published.
 
 Linux needs the .NET 10 SDK and `aplay` (`sudo apt install dotnet-sdk-10.0 alsa-utils` on Ubuntu 24.04); without
 `aplay` the audio is saved to `kanti.wav`. WSL has no sound card, so to hear it also run

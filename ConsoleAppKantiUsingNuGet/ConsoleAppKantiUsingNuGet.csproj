@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Stef.Kanti.Net" Version="0.0.1-preview-01" />
+    <PackageReference Include="Stef.Kanti.Native.Windows" Version="0.0.1-preview-01" />
+    <PackageReference Include="Stef.Kanti.Native.Linux" Version="0.0.1-preview-01" />
+    <!-- CSCore only ships .NET Framework assets; the WASAPI / DirectSound playback used here works on .NET. -->
+    <PackageReference Include="CSCore" Version="1.2.1.2" NoWarn="NU1701" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
