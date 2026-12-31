@@ -12,14 +12,33 @@ namespace Kanti.Net;
 /// </summary>
 public static unsafe partial class KantiTts
 {
+    /// <summary>
+    /// The sample rate (24 kHz) used for audio processing.
+    /// </summary>
     public const int SampleRate = 24000;
+
+    /// <summary>
+    /// The number of channels in the synthesized audio.
+    /// </summary>
+    public const int Channels = 1;
+
+    /// <summary>
+    /// The number of bits in each PCM sample.
+    /// </summary>
+    public const int BitsPerSample = 16;
+
+    /// <summary>
+    /// The engine's default random seed, which influences the generated audio.
+    /// </summary>
     public const uint DefaultSeed = 0x5EED1234u;
 
+    // The size, in bytes, of the WAVE file header.
     private const int WavHeaderSize = 44;
 
     // The engine silently drops text which does not fit its phoneme buffer, so long text is spoken in pieces.
     private const int MaxPieceLength = 200;
 
+    // The engine's internal buffers are pooled, so the first call may allocate more memory than subsequent calls.
     private const int InitialSampleCapacity = 5 * SampleRate;
 
     // The engine keeps its state in static buffers, so only one call may run at a time.
@@ -74,9 +93,12 @@ public static unsafe partial class KantiTts
         {
             lock (EngineLock)
             {
-                foreach (var piece in Split(text))
+                var rest = text.AsSpan().Trim();
+                var user = GCHandle.ToIntPtr(handle);
+
+                while (!rest.IsEmpty)
                 {
-                    Speak(piece, seed, GCHandle.ToIntPtr(handle));
+                    Speak(NextPiece(ref rest), seed, user);
                 }
             }
 
@@ -98,7 +120,7 @@ public static unsafe partial class KantiTts
         }
     }
 
-    private static void Speak(string text, uint seed, nint user)
+    private static void Speak(ReadOnlySpan<char> text, uint seed, nint user)
     {
         var utf8 = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetByteCount(text) + 1);
         try
@@ -126,36 +148,35 @@ public static unsafe partial class KantiTts
         }
     }
 
-    private static IEnumerable<string> Split(string text)
+    internal static ReadOnlySpan<char> NextPiece(ref ReadOnlySpan<char> rest)
     {
-        var rest = text.Trim();
-        while (rest.Length > MaxPieceLength)
+        if (rest.Length <= MaxPieceLength)
         {
-            var head = rest.AsSpan(0, MaxPieceLength);
-            var cut = LastBreak(head, ".!?");
-            if (cut <= 0)
-            {
-                cut = LastBreak(head, ",;:");
-            }
-
-            if (cut <= 0)
-            {
-                cut = head.LastIndexOfAny(' ', '\n', '\t');
-            }
-
-            if (cut <= 0)
-            {
-                cut = MaxPieceLength;
-            }
-
-            yield return rest[..cut].TrimEnd();
-            rest = rest[cut..].TrimStart();
+            var last = rest;
+            rest = [];
+            return last;
         }
 
-        if (rest.Length > 0)
+        var head = rest[..MaxPieceLength];
+        var cut = LastBreak(head, ".!?");
+        if (cut <= 0)
         {
-            yield return rest;
+            cut = LastBreak(head, ",;:");
         }
+
+        if (cut <= 0)
+        {
+            cut = head.LastIndexOfAny(' ', '\n', '\t');
+        }
+
+        if (cut <= 0)
+        {
+            cut = MaxPieceLength;
+        }
+
+        var piece = rest[..cut].TrimEnd();
+        rest = rest[cut..].TrimStart();
+        return piece;
     }
 
     // Position after the last mark which is followed by white space, so that numbers like 1.5 stay whole.
@@ -179,11 +200,11 @@ public static unsafe partial class KantiTts
         "WAVEfmt "u8.CopyTo(header[8..]);
         BinaryPrimitives.WriteInt32LittleEndian(header[16..], 16);                          // size of the format block
         BinaryPrimitives.WriteInt16LittleEndian(header[20..], 1);                           // PCM
-        BinaryPrimitives.WriteInt16LittleEndian(header[22..], 1);                           // channels
-        BinaryPrimitives.WriteInt32LittleEndian(header[24..], SampleRate);                  // Sample rate
-        BinaryPrimitives.WriteInt32LittleEndian(header[28..], SampleRate * sizeof(short));  // bytes per second
-        BinaryPrimitives.WriteInt16LittleEndian(header[32..], sizeof(short));               // bytes per frame
-        BinaryPrimitives.WriteInt16LittleEndian(header[34..], 16);                          // bits per sample
+        BinaryPrimitives.WriteInt16LittleEndian(header[22..], Channels);                    // channels
+        BinaryPrimitives.WriteInt32LittleEndian(header[24..], SampleRate);                  // sample rate
+        BinaryPrimitives.WriteInt32LittleEndian(header[28..], SampleRate * Channels * BitsPerSample / 8); // bytes per second
+        BinaryPrimitives.WriteInt16LittleEndian(header[32..], Channels * BitsPerSample / 8); // bytes per frame
+        BinaryPrimitives.WriteInt16LittleEndian(header[34..], BitsPerSample);               // bits per sample
         "data"u8.CopyTo(header[36..]);
         BinaryPrimitives.WriteInt32LittleEndian(header[40..], dataLength);
     }
