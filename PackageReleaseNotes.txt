@@ -1,4 +1,5 @@
-# 0.0.1-preview-01 (31 December 2026)
+# 0.0.1 (31 December 2026)
 - #1 Add initial code [enhancement]
+- #2 Add version method [enhancement]
 
 Release history: https://github.com/StefH/Kanti-Net/releases
