@@ -25,7 +25,10 @@ public static unsafe partial class KantiTts
     // The engine keeps its state in static buffers, so only one call may run at a time.
     private static readonly Lock EngineLock = new();
 
-    /// <summary>Speaks the text and returns a complete WAV file in memory. Dispose the result after use.</summary>
+    /// <summary>Speaks the text and returns a complete WAV file in memory.</summary>
+    /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
+    /// <param name="seed">The engine's random seed, which influences the generated audio. Defaults to <see cref="DefaultSeed"/>.</param>
+    /// <returns>A pooled buffer containing the WAV file. Dispose it after use.</returns>
     public static PooledBuffer<byte> SynthesizeWav(string text, uint seed = DefaultSeed)
     {
         using var pcm = SynthesizePcm(text, seed);
@@ -41,6 +44,9 @@ public static unsafe partial class KantiTts
     /// Speaks the text and writes a complete WAV file to the stream, at its current position.
     /// The stream does not need to be seekable, and it is left open and positioned after the WAV data.
     /// </summary>
+    /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
+    /// <param name="destination">The writable stream to receive the WAV file. Writing begins at its current position.</param>
+    /// <param name="seed">The engine's random seed, which influences the generated audio. Defaults to <see cref="DefaultSeed"/>.</param>
     public static void SynthesizeWavToStream(string text, Stream destination, uint seed = DefaultSeed)
     {
         ArgumentNullException.ThrowIfNull(destination);
@@ -54,7 +60,10 @@ public static unsafe partial class KantiTts
         destination.Write(data);
     }
 
-    /// <summary>Speaks the text and returns the raw samples. Dispose the result after use.</summary>
+    /// <summary>Speaks the text and returns the raw samples.</summary>
+    /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
+    /// <param name="seed">The engine's random seed, which influences the generated audio. Defaults to <see cref="DefaultSeed"/>.</param>
+    /// <returns>A pooled buffer containing 16-bit mono PCM samples at 24 kHz. Dispose it after use.</returns>
     public static PooledBuffer<short> SynthesizePcm(string text, uint seed = DefaultSeed)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
@@ -109,7 +118,7 @@ public static unsafe partial class KantiTts
         catch (DllNotFoundException exception)
         {
             var platform = OperatingSystem.IsWindows() ? "Windows" : "Linux";
-            throw new DllNotFoundException($"The native Kanti engine could not be loaded. Add a reference to Kanti.Native.{platform}.", exception);
+            throw new DllNotFoundException($"The native Kanti engine could not be loaded. Add a reference to Stef.Kanti.Native.{platform}.", exception);
         }
         finally
         {
