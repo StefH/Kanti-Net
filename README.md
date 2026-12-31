@@ -1,0 +1,101 @@
+# Kanti.Net
+
+![Logo](resources/logo.png)
+
+.NET wrapper around the [Kanti Tiny](https://github.com/kantiai/kanti-tts) text-to-speech engine (English only).
+
+## Examples
+```csharp
+using PooledBuffer<byte> wav = KantiTts.SynthesizeWav("Your coffee is ready.");   // 24 kHz, 16-bit, mono WAV
+using PooledBuffer<short> pcm = KantiTts.SynthesizePcm("Your coffee is ready.");  // raw samples
+```
+
+The buffers are rented from `ArrayPool<T>.Shared`. Read them through `Span`, `Memory` or `Segment` and dispose them
+when done. Do not use the underlying array beyond `Length`, or after disposing.
+
+To write the WAV directly to a stream, for example a file:
+
+```csharp
+using var file = File.Create("coffee.wav");
+KantiTts.SynthesizeWavToStream("Your coffee is ready.", file);
+```
+
+
+# Platforms
+
+`Kanti.Net` contains only managed code. Also reference the native project (or NuGet package) for each platform
+you run on; you can reference both.
+
+| Project                | Platform          | Native library                       |
+|------------------------|-------------------|--------------------------------------|
+| `Kanti.Native.Windows` | Windows x64       | `runtimes/win-x64/native/kanti.dll`   |
+| `Kanti.Native.Linux`   | Linux x64 (glibc) | `runtimes/linux-x64/native/libkanti.so` |
+
+
+## Running the sample
+
+From the solution folder, on Windows:
+
+```bash
+dotnet run --project ConsoleAppKanti -- "Your coffee is ready."
+```
+
+On Linux through WSL:
+
+```bash
+wsl -e dotnet run --project ConsoleAppKanti -- "Hello from Linux."
+```
+
+Linux needs the .NET 10 SDK and `aplay` (`sudo apt install dotnet-sdk-10.0 alsa-utils` on Ubuntu 24.04); without
+`aplay` the audio is saved to `kanti.wav`. WSL has no sound card, so to hear it also run
+`sudo apt install libasound2-plugins` and put these lines in `/etc/asound.conf`:
+
+```
+pcm.!default { type pulse }
+ctl.!default { type pulse }
+```
+
+## Building
+
+The native projects compile `native\engine`:
+
+- `Kanti.Native.Windows` can only be built on Windows, with the MSVC C++ build tools
+  (Visual Studio workload "Desktop development with C++").
+- `Kanti.Native.Linux` needs `gcc`. On Windows it uses the `gcc` in the default WSL distribution.
+
+When a machine cannot build a library, the build warns and leaves it out. `dotnet pack` fails in that case.
+The Linux library requires a glibc at least as new as the functions it uses from the build machine, so build
+releases on the oldest distribution you support.
+
+## Releasing
+
+The GitHub workflows in `.github\workflows`:
+
+- `build.yml` builds and tests on Linux and Windows, for pull requests and pushes to `main`.
+- `CreateRelease.yml` creates a GitHub release when a `v*.*.*` tag is pushed.
+- `PublishToNuGet.yml` is started by hand and publishes `Kanti.Net`, `Kanti.Native.Windows` and `Kanti.Native.Linux`.
+
+Before publishing, update `Version` in `Directory.Build.props` and `PackageReleaseNotes.txt`. The latter is included
+in all three packages' release notes. `Generate-ReleaseNotes.bat` can regenerate it using the `GitHubReleaseNotes`
+tool and `PackageReleaseNotes.template`.
+
+Publishing uses NuGet trusted publishing: add a policy for the repository and `PublishToNuGet.yml` on nuget.org,
+and set the repository secret `NUGET_USER`.
+
+## Updating the engine
+
+`native\update.cmd` (Windows) or `native/update.sh` (Linux) fetches the engine sources and license files from GitHub (needs `git`) and writes the commit
+they come from to `native\COMMIT`. Rebuild afterwards.
+
+```bat
+native\update.cmd              rem latest version
+native\update.cmd <ref>        rem a branch, tag or full commit hash
+```
+
+## License
+
+This project and its NuGet packages are licensed under [Apache-2.0](../LICENSE).
+
+`native\engine` is an unmodified copy of `engine` from kanti-tts.
+It is licensed under Apache-2.0; ship `native\LICENSE`, `native\NOTICE` and `native\CMUDICT-LICENSE` with your product
+(the build copies them to `licenses\<native project name>` in the output folder).

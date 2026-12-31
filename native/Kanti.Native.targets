@@ -1,0 +1,58 @@
+<!--
+  Shared by the Kanti.Native.* projects. They set:
+	KantiRid            runtime identifier of the native library
+	KantiLibrary        file name of the native library
+	KantiCanBuildCheck  command which succeeds when this machine can build it (empty: it cannot)
+	KantiBuildCommand   command which builds it into $(NativeKantiDir)
+  Like the IronPdf native packages, the NuGet package holds the library in runtimes/<rid>/native.
+-->
+<Project>
+
+  <PropertyGroup>
+    <!-- Nothing managed is shipped, only the native library. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <!-- Makes "publish -r" pass the runtime identifier on to this project, so that only the matching library is copied. -->
+    <IsRidAgnostic>false</IsRidAgnostic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <NativeKantiInput Include="$(MSBuildThisFileDirectory)engine\*;$(MSBuildProjectDirectory)\build.*;$(MSBuildProjectDirectory)\*.h" />
+    <Content Include="$(MSBuildThisFileDirectory)LICENSE;$(MSBuildThisFileDirectory)NOTICE;$(MSBuildThisFileDirectory)CMUDICT-LICENSE"
+         Link="licenses\$(MSBuildProjectName)\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
+         Pack="true" PackagePath="contentFiles/any/any/licenses/$(MSBuildProjectName)/" PackageCopyToOutput="true" BuildAction="None" />
+  </ItemGroup>
+
+  <!-- IntermediateOutputPath can be relative or absolute and is only final after the SDK targets are imported. -->
+  <Target Name="SetNativeKantiDir">
+    <PropertyGroup>
+      <NativeKantiDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'native'))</NativeKantiDir>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="BuildNativeKanti" DependsOnTargets="SetNativeKantiDir" Inputs="@(NativeKantiInput)" Outputs="$(NativeKantiDir)$(KantiLibrary)">
+    <Exec Condition="'$(KantiCanBuildCheck)' != ''" Command="$(KantiCanBuildCheck)" IgnoreExitCode="true" Timeout="60000"
+        StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="KantiCheckExitCode" />
+    </Exec>
+    <Exec Condition="'$(KantiCheckExitCode)' == '0'" Command="$(KantiBuildCommand)" />
+    <Warning Condition="'$(KantiCheckExitCode)' != '0'"
+         Text="$(KantiLibrary) ($(KantiRid)) is not built, because this machine has no compiler for it. See Kanti.Net/README.md." />
+  </Target>
+
+  <Target Name="IncludeNativeKanti" DependsOnTargets="BuildNativeKanti" BeforeTargets="AssignTargetPaths;_GetPackageFiles">
+    <ItemGroup Condition="Exists('$(NativeKantiDir)$(KantiLibrary)')">
+      <!-- Copied next to the application for project references, unless it is published for another platform. -->
+      <None Include="$(NativeKantiDir)$(KantiLibrary)" Link="$(KantiLibrary)" Pack="true" PackagePath="runtimes/$(KantiRid)/native/">
+        <CopyToOutputDirectory Condition="'$(RuntimeIdentifier)' == '' Or '$(RuntimeIdentifier)' == '$(KantiRid)'">PreserveNewest</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CheckNativeKantiForPack" DependsOnTargets="IncludeNativeKanti" BeforeTargets="GenerateNuspec">
+    <Error Condition="!Exists('$(NativeKantiDir)$(KantiLibrary)')" Text="Cannot pack $(MSBuildProjectName) without $(KantiLibrary)." />
+  </Target>
+
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>English text to speech with Kanti Tiny. Also add Kanti.Native.Windows and/or Kanti.Native.Linux.</Description>
+  </PropertyGroup>
+
+</Project>
