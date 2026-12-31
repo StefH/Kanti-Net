@@ -20,7 +20,7 @@ for f in engine/kt.c engine/kt.h engine/g2p.c engine/g2p.h LICENSE NOTICE CMUDIC
 	fi
 done
 
-# Not needed for these builds: a table generator with its own main, and code for ESP32 chips.
+# Not needed for this Linux build: a table generator with its own main, and code for ESP32 chips.
 rm -f "$tmp/engine/kt_tables.c" "$tmp/engine/kt_dual_freertos.c" "$tmp/engine/kt_p4.inc"
 
 # Remove the old sources, so that files which were dropped upstream do not stay behind.

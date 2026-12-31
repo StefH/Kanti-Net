@@ -4,7 +4,7 @@ Community native [Kanti Tiny](https://github.com/kantiai/kanti-tts) engine for W
 
 ## Usage
 
-Install this community package alongside `Stef.Kanti.Net` in your application. For an example, see the [Kanti.Net project](https://github.com/StefH/Kanti-Net).
+Install this community package alongside `Stef.Kanti.Net` in your application. For an example, see the [Stef.Kanti.Net project](https://github.com/StefH/Kanti-Net).
 
 ## License
 

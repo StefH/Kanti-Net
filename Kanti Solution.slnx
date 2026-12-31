@@ -3,6 +3,29 @@
     <Project Path="ConsoleAppKanti/ConsoleAppKanti.csproj" />
     <Project Path="ConsoleAppKantiUsingNuGet/ConsoleAppKantiUsingNuGet.csproj" />
   </Folder>
+  <Folder Name="/native/">
+    <File Path="native/CMUDICT-LICENSE" />
+    <File Path="native/COMMIT" />
+    <File Path="native/Kanti.Native.targets" />
+    <File Path="native/kanti_version.c" />
+    <File Path="native/LICENSE" />
+    <File Path="native/NOTICE" />
+    <File Path="native/update.cmd" />
+    <File Path="native/update.sh" />
+  </Folder>
+  <Folder Name="/native/engine/">
+    <File Path="native/engine/g2p.c" />
+    <File Path="native/engine/g2p.h" />
+    <File Path="native/engine/g2p_ctx.h" />
+    <File Path="native/engine/g2p_ctx_data.h" />
+    <File Path="native/engine/g2p_norm.h" />
+    <File Path="native/engine/g2p_words.h" />
+    <File Path="native/engine/g2p_words_data.h" />
+    <File Path="native/engine/kt.c" />
+    <File Path="native/engine/kt.h" />
+    <File Path="native/engine/kt_math.inc" />
+    <File Path="native/engine/kt_weights.h" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
     <File Path="Generate-ReleaseNotes.bat" />
