@@ -5,6 +5,7 @@
     <File Path="PackageReleaseNotes.template" />
     <File Path="PackageReleaseNotes.txt" />
     <File Path="README.md" />
+    <File Path="ReleaseNotes.md" />
   </Folder>
   <Project Path="ConsoleAppKanti/ConsoleAppKanti.csproj" />
   <Project Path="Kanti.Native.Linux/Kanti.Native.Linux.csproj" />
