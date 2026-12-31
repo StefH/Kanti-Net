@@ -208,13 +208,13 @@ public static unsafe partial class KantiTts
         "RIFF"u8.CopyTo(header);
         BinaryPrimitives.WriteInt32LittleEndian(header[4..], WavHeaderSize - 8 + dataLength);
         "WAVEfmt "u8.CopyTo(header[8..]);
-        BinaryPrimitives.WriteInt32LittleEndian(header[16..], 16);                          // size of the format block
-        BinaryPrimitives.WriteInt16LittleEndian(header[20..], 1);                           // PCM
-        BinaryPrimitives.WriteInt16LittleEndian(header[22..], Channels);                    // channels
-        BinaryPrimitives.WriteInt32LittleEndian(header[24..], SampleRate);                  // sample rate
+        BinaryPrimitives.WriteInt32LittleEndian(header[16..], 16); // size of the format block
+        BinaryPrimitives.WriteInt16LittleEndian(header[20..], 1); // PCM
+        BinaryPrimitives.WriteInt16LittleEndian(header[22..], Channels); // channels
+        BinaryPrimitives.WriteInt32LittleEndian(header[24..], SampleRate); // sample rate
         BinaryPrimitives.WriteInt32LittleEndian(header[28..], SampleRate * Channels * BitsPerSample / 8); // bytes per second
         BinaryPrimitives.WriteInt16LittleEndian(header[32..], Channels * BitsPerSample / 8); // bytes per frame
-        BinaryPrimitives.WriteInt16LittleEndian(header[34..], BitsPerSample);               // bits per sample
+        BinaryPrimitives.WriteInt16LittleEndian(header[34..], BitsPerSample); // bits per sample
         "data"u8.CopyTo(header[36..]);
         BinaryPrimitives.WriteInt32LittleEndian(header[40..], dataLength);
     }
