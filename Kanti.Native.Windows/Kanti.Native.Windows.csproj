@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>Stef.Kanti.Native.Windows</PackageId>
+    <Description>Community native Kanti Tiny engine for Windows x64, used with Stef.Kanti.Net.</Description>
+    <KantiRid>win-x64</KantiRid>
+    <KantiLibrary>kanti.dll</KantiLibrary>
+  </PropertyGroup>
+
+  <Import Project="..\native\Kanti.Native.targets" />
+
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <!-- build.cmd itself reports a missing compiler. -->
+    <KantiCanBuildCheck>exit 0</KantiCanBuildCheck>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+    <KantiCanBuildCheck>exit 1</KantiCanBuildCheck>
+  </PropertyGroup>
+
+  <Target Name="SetKantiBuildCommand" DependsOnTargets="SetNativeKantiDir" BeforeTargets="BuildNativeKanti">
+    <PropertyGroup>
+      <KantiBuildCommand>call "$(MSBuildProjectDirectory)\build.cmd" "$(NativeKantiDir.TrimEnd('\'))"</KantiBuildCommand>
+    </PropertyGroup>
+  </Target>
+
+</Project>

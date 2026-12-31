@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/example/">
+    <Project Path="ConsoleAppKanti/ConsoleAppKanti.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Generate-ReleaseNotes.bat" />
+    <File Path="PackageReleaseNotes.template" />
+    <File Path="PackageReleaseNotes.txt" />
+    <File Path="README.md" />
+    <File Path="ReleaseNotes.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="Kanti.Native.Linux/Kanti.Native.Linux.csproj" />
+    <Project Path="Kanti.Native.Windows/Kanti.Native.Windows.csproj" />
+    <Project Path="Kanti.Net/Kanti.Net.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="Kanti.Net.Tests/Kanti.Net.Tests.csproj" />
+  </Folder>
+</Solution>

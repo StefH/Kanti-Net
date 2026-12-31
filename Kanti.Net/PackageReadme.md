@@ -1,0 +1,27 @@
+# Stef.Kanti.Net
+
+.NET wrapper for the [Kanti Tiny](https://github.com/kantiai/kanti-tts) English text-to-speech engine. It produces 24 kHz, 16-bit mono audio.
+
+## Usage
+
+Install `Stef.Kanti.Net` and the native package for your platform: `Stef.Kanti.Native.Windows` for Windows x64, `Stef.Kanti.Native.Linux` for Linux x64 (glibc), or both. These are community packages, not official Kanti AI packages.
+
+```csharp
+using System.IO;
+using Kanti.Net;
+
+using var wav = KantiTts.SynthesizeWav("Your coffee is ready.");
+using var output = File.Create("coffee.wav");
+output.Write(wav.Span);
+```
+
+The returned buffer is pooled; dispose it when finished and do not use its contents afterward. To write directly to a stream instead:
+
+```csharp
+using var file = File.Create("coffee.wav");
+KantiTts.SynthesizeWavToStream("Your coffee is ready.", file);
+```
+
+## License
+
+Apache-2.0. See the [project](https://github.com/StefH/Kanti-Net) for source and license information. The native packages include the upstream notices and CMU dictionary license.

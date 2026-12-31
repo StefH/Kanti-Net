@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>Stef.Kanti.Native.Linux</PackageId>
+    <Description>Community native Kanti Tiny engine for Linux x64 (glibc), used with Stef.Kanti.Net.</Description>
+    <KantiRid>linux-x64</KantiRid>
+    <KantiLibrary>libkanti.so</KantiLibrary>
+  </PropertyGroup>
+
+  <Import Project="..\native\Kanti.Native.targets" />
+
+  <!-- On Windows the library is built with gcc in the default WSL distribution. -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <KantiCanBuildCheck>wsl.exe -e which gcc</KantiCanBuildCheck>
+    <!-- CI builds this library on Linux. A Windows runner has no WSL distribution, so do not try it there. -->
+    <KantiCanBuildCheck Condition="'$(GITHUB_ACTIONS)' == 'true'">exit 1</KantiCanBuildCheck>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+    <KantiCanBuildCheck>command -v gcc</KantiCanBuildCheck>
+  </PropertyGroup>
+
+  <Target Name="SetKantiBuildCommand" DependsOnTargets="SetNativeKantiDir" BeforeTargets="BuildNativeKanti">
+    <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+      <KantiBuildCommand>wsl.exe --cd "$(MSBuildProjectDirectory)" -e sh ./build.sh "$(NativeKantiDir.TrimEnd('\').Replace('\', '/'))"</KantiBuildCommand>
+    </PropertyGroup>
+    <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+      <KantiBuildCommand>sh "$(MSBuildProjectDirectory)/build.sh" "$(NativeKantiDir.TrimEnd('/'))"</KantiBuildCommand>
+    </PropertyGroup>
+  </Target>
+
+</Project>

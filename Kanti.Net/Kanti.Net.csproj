@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>Stef.Kanti.Net</PackageId>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Community .NET package for English text to speech with Kanti Tiny.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kanti.Net.Tests" />
+  </ItemGroup>
+
+  <!-- Required by Kanti AI for using their logo as the package icon. -->
+  <ItemGroup>
+    <None Include="..\native\LICENSE;..\native\NOTICE;..\native\CMUDICT-LICENSE" Pack="true" PackagePath="licenses\" />
+  </ItemGroup>
+
+</Project>
