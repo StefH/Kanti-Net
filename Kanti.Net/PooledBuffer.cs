@@ -22,7 +22,7 @@ public sealed class PooledBuffer<T> : IMemoryOwner<T> where T : unmanaged
 
     public Span<T> Span => Segment;
 
-    private T[] Array => _array ?? throw new ObjectDisposedException(nameof(PooledBuffer<T>));
+    private T[] Array => _array ?? throw new ObjectDisposedException(nameof(PooledBuffer<>));
 
     public void Dispose()
     {

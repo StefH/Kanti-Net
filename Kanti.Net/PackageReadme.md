@@ -1,10 +1,10 @@
-# Kanti.Net
+# Stef.Kanti.Net
 
 .NET wrapper for the [Kanti Tiny](https://github.com/kantiai/kanti-tts) English text-to-speech engine. It produces 24 kHz, 16-bit mono audio.
 
 ## Usage
 
-Install `Kanti.Net` and the native package for your platform: `Kanti.Native.Windows` for Windows x64, `Kanti.Native.Linux` for Linux x64 (glibc), or both.
+Install `Stef.Kanti.Net` and the native package for your platform: `Stef.Kanti.Native.Windows` for Windows x64, `Stef.Kanti.Native.Linux` for Linux x64 (glibc), or both. These are community packages, not official Kanti AI packages.
 
 ```csharp
 using System.IO;

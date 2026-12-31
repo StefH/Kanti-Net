@@ -1,8 +1,8 @@
-# Kanti.Net
+# Stef.Kanti.Net
 
 ![Logo](resources/logo.png)
 
-.NET wrapper around the [Kanti Tiny](https://github.com/kantiai/kanti-tts) text-to-speech engine (English only).
+A community .NET wrapper around the [Kanti Tiny](https://github.com/kantiai/kanti-tts) text-to-speech engine (English only).
 
 ## Examples
 ```csharp
@@ -23,13 +23,19 @@ KantiTts.SynthesizeWavToStream("Your coffee is ready.", file);
 
 # Platforms
 
-`Kanti.Net` contains only managed code. Also reference the native project (or NuGet package) for each platform
-you run on; you can reference both.
+`Kanti.Net` contains only managed code. Install `Stef.Kanti.Net` plus the native package(s) for the platforms you target; these are community packages and can be used together.
 
-| Project                | Platform          | Native library                       |
-|------------------------|-------------------|--------------------------------------|
-| `Kanti.Native.Windows` | Windows x64       | `runtimes/win-x64/native/kanti.dll`   |
-| `Kanti.Native.Linux`   | Linux x64 (glibc) | `runtimes/linux-x64/native/libkanti.so` |
+```bash
+dotnet add package Stef.Kanti.Net
+dotnet add package Stef.Kanti.Native.Windows   # Windows x64
+dotnet add package Stef.Kanti.Native.Linux     # Linux x64 (glibc)
+```
+
+| NuGet package                 | Platform          | Native library                       |
+|-------------------------------|-------------------|--------------------------------------|
+| `Stef.Kanti.Net`              | Managed wrapper   | —                                    |
+| `Stef.Kanti.Native.Windows`   | Windows x64       | `runtimes/win-x64/native/kanti.dll`   |
+| `Stef.Kanti.Native.Linux`     | Linux x64 (glibc) | `runtimes/linux-x64/native/libkanti.so` |
 
 
 ## Running the sample
@@ -73,7 +79,8 @@ The GitHub workflows in `.github\workflows`:
 
 - `build.yml` builds and tests on Linux and Windows, for pull requests and pushes to `main`.
 - `CreateRelease.yml` creates a GitHub release when a `v*.*.*` tag is pushed.
-- `PublishToNuGet.yml` is started by hand and publishes `Kanti.Net`, `Kanti.Native.Windows` and `Kanti.Native.Linux`.
+- `PublishToNuGet.yml` is started by hand and publishes `Stef.Kanti.Net`, `Stef.Kanti.Native.Windows` and `Stef.Kanti.Native.Linux`.
+
 
 Before publishing, update `Version` in `Directory.Build.props` and `PackageReleaseNotes.txt`. The latter is included
 in all three packages' release notes. `Generate-ReleaseNotes.bat` can regenerate it using the `GitHubReleaseNotes`

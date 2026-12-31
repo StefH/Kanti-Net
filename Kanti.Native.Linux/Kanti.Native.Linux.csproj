@@ -2,7 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Description>Native Kanti Tiny engine for Linux x64 (glibc). Use it together with Kanti.Net.</Description>
+    <PackageId>Stef.Kanti.Native.Linux</PackageId>
+    <Description>Community native Kanti Tiny engine for Linux x64 (glibc), used with Stef.Kanti.Net.</Description>
     <KantiRid>linux-x64</KantiRid>
     <KantiLibrary>libkanti.so</KantiLibrary>
   </PropertyGroup>
@@ -15,6 +16,7 @@
     <!-- CI builds this library on Linux. A Windows runner has no WSL distribution, so do not try it there. -->
     <KantiCanBuildCheck Condition="'$(GITHUB_ACTIONS)' == 'true'">exit 1</KantiCanBuildCheck>
   </PropertyGroup>
+
   <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
     <KantiCanBuildCheck>command -v gcc</KantiCanBuildCheck>
   </PropertyGroup>

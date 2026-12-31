@@ -99,8 +99,11 @@ public static unsafe partial class KantiTts
 
             fixed (byte* pointer = utf8)
             {
-                // A negative result means that there is nothing to speak in this text.
-                Say(pointer, seed, &Sink, user);
+                var sampleCount = Say(pointer, seed, &Sink, user);
+                if (sampleCount < 0)
+                {
+                    throw new ArgumentException("The text could not be synthesized by the Kanti engine.", nameof(text));
+                }
             }
         }
         catch (DllNotFoundException exception)

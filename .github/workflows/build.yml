@@ -29,13 +29,16 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore ConsoleAppKanti.slnx
+        run: dotnet restore "Kanti Solution.slnx"
 
       # Each OS builds its own native library; the warning about the other one is expected.
       - name: Build
-        run: dotnet build ConsoleAppKanti.slnx --configuration Release --no-restore
+        run: dotnet build "Kanti Solution.slnx" --configuration Release --no-restore
 
-      - name: Test
+      - name: Unit tests
+        run: dotnet test Kanti.Net.Tests/Kanti.Net.Tests.csproj --configuration Release --no-build
+
+      - name: Smoke test
         run: dotnet run .github/smoke-test.cs
 
       - name: Pack Kanti.Net and Kanti.Native.Linux
