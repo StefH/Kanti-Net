@@ -1,5 +1,4 @@
-# 0.0.1-preview-01
-
-Initial preview release of Stef.Kanti.Net and its Windows and Linux native packages.
+# 0.0.1-preview-01 (31 December 2026)
+- #1 Add initial code [enhancement]
 
 Release history: https://github.com/StefH/Kanti-Net/releases
