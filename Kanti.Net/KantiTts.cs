@@ -230,7 +230,6 @@ public static unsafe partial class KantiTts
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int KantiSay(byte* text, uint seed, delegate* unmanaged[Cdecl]<short*, int, nint, void> sink, nint user);
 
-
     [LibraryImport(LibraryName, EntryPoint = "kanti_net_version")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial IntPtr KantiVersion();
