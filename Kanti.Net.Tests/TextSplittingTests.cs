@@ -9,16 +9,11 @@ public class TextSplittingTests
             Add("  hello world \t", ["hello world"]);
             Add(new string('a', 200), [new string('a', 200)]);
             Add(new string('a', 201), [new string('a', 200), "a"]);
-            Add("First. " + new string('a', 100) + ", " + new string('b', 100),
-                ["First.", new string('a', 100) + ",", new string('b', 100)]);
-            Add(new string('a', 100) + ", " + new string('b', 100),
-                [new string('a', 100) + ",", new string('b', 100)]);
-            Add(new string('a', 100) + " \t\n" + new string('b', 100),
-                [new string('a', 100), new string('b', 100)]);
-            Add("Value 1.5 " + new string('a', 195),
-                ["Value 1.5", new string('a', 195)]);
-            Add("\u2003" + new string('a', 199) + "\u2003" + new string('b', 10) + "\u2003",
-                [new string('a', 199), new string('b', 10)]);
+            Add("First. " + new string('a', 100) + ", " + new string('b', 100), ["First.", new string('a', 100) + ",", new string('b', 100)]);
+            Add(new string('a', 100) + ", " + new string('b', 100), [new string('a', 100) + ",", new string('b', 100)]);
+            Add(new string('a', 100) + " \t\n" + new string('b', 100), [new string('a', 100), new string('b', 100)]);
+            Add("Value 1.5 " + new string('a', 195), ["Value 1.5", new string('a', 195)]);
+            Add("\u2003" + new string('a', 199) + "\u2003" + new string('b', 10) + "\u2003", [new string('a', 199), new string('b', 10)]);
         }
     }
 

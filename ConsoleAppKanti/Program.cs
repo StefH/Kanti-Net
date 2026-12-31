@@ -5,6 +5,7 @@ using CSCore.Codecs.WAV;
 using CSCore.SoundOut;
 using Kanti.Net;
 
+Console.WriteLine($"Kanti TTS version: {KantiTts.Version()}");
 var text = args.Length > 0 ? string.Join(' ', args) : "Hello, I am Kanti, a tiny voice that lives on a chip.";
 
 if (OperatingSystem.IsWindows())

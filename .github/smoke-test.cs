@@ -6,6 +6,13 @@
 using System.Buffers.Binary;
 using Kanti.Net;
 
+var version = KantiTts.Version();
+if (string.IsNullOrEmpty(version))
+{
+    throw new InvalidOperationException("The Kanti engine returned a null or empty version.");
+}
+
+Console.WriteLine($"Kanti TTS version: {version}");
 using var wav = KantiTts.SynthesizeWav("Your coffee is ready.");
 if (wav.Length <= KantiTts.SampleRate)
 {

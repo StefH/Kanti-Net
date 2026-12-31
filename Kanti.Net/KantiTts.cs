@@ -41,8 +41,18 @@ public static unsafe partial class KantiTts
     // The engine's internal buffers are pooled, so the first call may allocate more memory than subsequent calls.
     private const int InitialSampleCapacity = 5 * SampleRate;
 
+    // The name of the native library containing the Kanti engine.
+    private const string LibraryName = "kanti";
+
     // The engine keeps its state in static buffers, so only one call may run at a time.
     private static readonly Lock EngineLock = new();
+
+    /// <summary>
+    /// Retrieves the Kanti TTS library version.
+    /// </summary>
+    /// <returns>The Kanti TTS library version.</returns>
+    public static string Version() => Marshal.PtrToStringUTF8(KantiVersion())
+        ?? throw new InvalidOperationException("The native Kanti engine returned a null version.");
 
     /// <summary>Speaks the text and returns a complete WAV file in memory.</summary>
     /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
@@ -130,7 +140,7 @@ public static unsafe partial class KantiTts
 
             fixed (byte* pointer = utf8)
             {
-                var sampleCount = Say(pointer, seed, &Sink, user);
+                var sampleCount = KantiSay(pointer, seed, &Sink, user);
                 if (sampleCount < 0)
                 {
                     throw new ArgumentException("The text could not be synthesized by the Kanti engine.", nameof(text));
@@ -216,7 +226,12 @@ public static unsafe partial class KantiTts
         new ReadOnlySpan<short>(pcm, count).CopyTo(samples.Extend(count));
     }
 
-    [LibraryImport("kanti", EntryPoint = "kt_say")]
+    [LibraryImport(LibraryName, EntryPoint = "kt_say")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial int Say(byte* text, uint seed, delegate* unmanaged[Cdecl]<short*, int, nint, void> sink, nint user);
+    private static partial int KantiSay(byte* text, uint seed, delegate* unmanaged[Cdecl]<short*, int, nint, void> sink, nint user);
+
+
+    [LibraryImport(LibraryName, EntryPoint = "kanti_net_version")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial IntPtr KantiVersion();
 }

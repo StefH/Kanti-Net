@@ -14,7 +14,7 @@ if errorlevel 1 exit /b 1
 
 if not exist "%OUT%" mkdir "%OUT%"
 pushd "%OUT%" || exit /b 1
-cl /nologo /LD /O2 /MT /fp:precise /W0 /I"%~dp0." /I"%SRC%" /FIkanti_msvc.h "%SRC%\kt.c" "%SRC%\g2p.c" /Fe:kanti.dll /link /EXPORT:kt_init /EXPORT:kt_say
+cl /nologo /LD /O2 /MT /fp:precise /W0 /I"%~dp0." /I"%SRC%" /FIkanti_msvc.h "%SRC%\kt.c" "%SRC%\g2p.c" "%SRC%\..\kanti_version.c" /Fe:kanti.dll /link /EXPORT:kt_init /EXPORT:kt_say /EXPORT:kanti_net_version
 set "RESULT=%ERRORLEVEL%"
 popd
 exit /b %RESULT%

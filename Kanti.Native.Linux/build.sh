@@ -13,4 +13,4 @@ fi
 
 mkdir -p "$out"
 gcc -shared -fPIC -O3 -std=c99 -ffp-contract=off -w -I"$src" '-DKT_WEIGHTS="kt_weights.h"' \
-	"$src/kt.c" "$src/g2p.c" -o "$out/libkanti.so" -lm
+	"$src/kt.c" "$src/g2p.c" "$src/../kanti_version.c" -o "$out/libkanti.so" -lm

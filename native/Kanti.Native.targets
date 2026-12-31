@@ -19,7 +19,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <NativeKantiInput Include="$(MSBuildThisFileDirectory)engine\*;$(MSBuildProjectDirectory)\build.*;$(MSBuildProjectDirectory)\*.h" />
+    <NativeKantiInput Include="$(MSBuildThisFileDirectory)engine\*;$(MSBuildThisFileDirectory)kanti_version.c;$(MSBuildProjectDirectory)\build.*;$(MSBuildProjectDirectory)\*.h" />
     <Content Include="$(MSBuildThisFileDirectory)LICENSE;$(MSBuildThisFileDirectory)NOTICE;$(MSBuildThisFileDirectory)CMUDICT-LICENSE"
          Link="licenses\$(MSBuildProjectName)\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
          Pack="true" PackagePath="contentFiles/any/any/licenses/$(MSBuildProjectName)/" PackageCopyToOutput="true" BuildAction="None" />
