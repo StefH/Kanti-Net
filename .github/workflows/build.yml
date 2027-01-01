@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -27,6 +27,16 @@ jobs:
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: 10.0.x
+
+      - name: Install Linux cross-compiler
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          if [ "$(uname -m)" = aarch64 ]; then
+            sudo apt-get install -y gcc-x86-64-linux-gnu
+          else
+            sudo apt-get install -y gcc-aarch64-linux-gnu
+          fi
 
       - name: Restore
         run: dotnet restore "Kanti Solution.slnx"
@@ -46,6 +56,17 @@ jobs:
         run: |
           dotnet pack Kanti.Net/Kanti.Net.csproj --configuration Release --no-build --output artifacts
           dotnet pack Kanti.Native.Linux/Kanti.Native.Linux.csproj --configuration Release --no-build --output artifacts
+          package=$(find artifacts -name 'Stef.Kanti.Native.Linux.*.nupkg' -print -quit)
+          unzip -p "$package" runtimes/linux-x64/native/libkanti.so > /tmp/kanti-x64.so
+          unzip -p "$package" runtimes/linux-arm64/native/libkanti.so > /tmp/kanti-arm64.so
+          readelf -h /tmp/kanti-x64.so | grep -q 'Advanced Micro Devices X86-64'
+          readelf -h /tmp/kanti-arm64.so | grep -q 'AArch64'
+
+      - name: Verify ARM64 project-reference publish
+        if: runner.os == 'Linux'
+        run: |
+          dotnet publish ConsoleAppKanti/ConsoleAppKanti.csproj --configuration Release --runtime linux-arm64 --self-contained false --output /tmp/kanti-arm64-publish
+          readelf -h /tmp/kanti-arm64-publish/libkanti.so | grep -q 'AArch64'
 
       - name: Pack Kanti.Native.Windows
         if: runner.os == 'Windows'

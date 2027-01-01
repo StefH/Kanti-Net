@@ -28,14 +28,14 @@ KantiTts.SynthesizeWavToStream("Your coffee is ready.", file);
 ```bash
 dotnet add package Stef.Kanti.Net
 dotnet add package Stef.Kanti.Native.Windows   # Windows x64
-dotnet add package Stef.Kanti.Native.Linux     # Linux x64 (glibc)
+dotnet add package Stef.Kanti.Native.Linux     # Linux x64 and ARM64 (glibc)
 ```
 
 | Name | NuGet | Platform | Native library |
 |:-----|:------|:---------|:---------------|
 | `Stef.Kanti.Net` | [![NuGet](https://img.shields.io/nuget/v/Stef.Kanti.Net)](https://www.nuget.org/packages/Stef.Kanti.Net) | Managed wrapper | — |
 | `Stef.Kanti.Native.Windows` | [![NuGet](https://img.shields.io/nuget/v/Stef.Kanti.Native.Windows)](https://www.nuget.org/packages/Stef.Kanti.Native.Windows) | Windows x64 | `runtimes/win-x64/native/kanti.dll` |
-| `Stef.Kanti.Native.Linux` | [![NuGet](https://img.shields.io/nuget/v/Stef.Kanti.Native.Linux)](https://www.nuget.org/packages/Stef.Kanti.Native.Linux) | Linux x64 (glibc) | `runtimes/linux-x64/native/libkanti.so` |
+| `Stef.Kanti.Native.Linux` | [![NuGet](https://img.shields.io/nuget/v/Stef.Kanti.Native.Linux)](https://www.nuget.org/packages/Stef.Kanti.Native.Linux) | Linux x64 and ARM64 (glibc) | `runtimes/linux-x64/native/libkanti.so`, `runtimes/linux-arm64/native/libkanti.so` |
 
 
 ## Running the sample
@@ -75,11 +75,13 @@ The native projects compile `native\engine`:
 
 - `Kanti.Native.Windows` can only be built on Windows, with the MSVC C++ build tools
   (Visual Studio workload "Desktop development with C++").
-- `Kanti.Native.Linux` needs `gcc`. On Windows it uses the `gcc` in the default WSL distribution.
+- `Kanti.Native.Linux` needs glibc GCC compilers for x64 and ARM64. On Windows it uses the default WSL distribution.
+  On Ubuntu x64 install `gcc` and `gcc-aarch64-linux-gnu`; on Ubuntu ARM64 install `gcc` and `gcc-x86-64-linux-gnu`.
+  A regular build can use just the host compiler, but packing requires both architectures.
 
 When a machine cannot build a library, the build warns and leaves it out. `dotnet pack` fails in that case.
-The Linux library requires a glibc at least as new as the functions it uses from the build machine, so build
-releases on the oldest distribution you support.
+The Linux libraries require a glibc at least as new as the functions used from the compiler's target sysroot, so build
+releases with a sysroot compatible with the oldest distribution you support.
 
 ## Releasing
 
