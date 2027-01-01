@@ -4,6 +4,7 @@
 
 A community .NET wrapper around the [Kanti Tiny](https://github.com/kantiai/kanti-tts) text-to-speech engine (English only).
 
+
 ## Examples
 ```csharp
 using var wav = KantiTts.SynthesizeWav("Your coffee is ready."); // 24 kHz, 16-bit, mono WAV
@@ -19,7 +20,6 @@ To write the WAV directly to a stream, for example a file:
 using var file = File.Create("coffee.wav");
 KantiTts.SynthesizeWavToStream("Your coffee is ready.", file);
 ```
-
 
 # Platforms
 
@@ -69,6 +69,7 @@ pcm.!default { type pulse }
 ctl.!default { type pulse }
 ```
 
+
 ## Building
 
 The native projects compile `native\engine`:
@@ -82,6 +83,7 @@ The native projects compile `native\engine`:
 When a machine cannot build a library, the build warns and leaves it out. `dotnet pack` fails in that case.
 The Linux libraries require a glibc at least as new as the functions used from the compiler's target sysroot, so build
 releases with a sysroot compatible with the oldest distribution you support.
+
 
 ## Releasing
 
@@ -98,6 +100,7 @@ tool and `PackageReleaseNotes.template`.
 
 Publishing uses NuGet trusted publishing: add a policy for the repository and `PublishToNuGet.yml` on nuget.org,
 and set the repository secret `NUGET_USER`.
+
 
 ## Updating the engine
 
@@ -116,3 +119,12 @@ This project and its NuGet packages are licensed under [Apache-2.0](../LICENSE).
 `native\engine` is an unmodified copy of `engine` from kanti-tts.
 It is licensed under Apache-2.0; ship `native\LICENSE`, `native\NOTICE` and `native\CMUDICT-LICENSE` with your product
 (the build copies them to `licenses\<native project name>` in the output folder).
+
+
+## Sponsors
+
+[Entity Framework Extensions](https://entityframework-extensions.net/?utm_source=StefH) and [Dapper Plus](https://dapper-plus.net/?utm_source=StefH) are major sponsors and proud to contribute to the development of **Stef.Kanti.Net**.
+
+[![Entity Framework Extensions](https://raw.githubusercontent.com/StefH/resources/main/sponsor/entity-framework-extensions-sponsor.png)](https://entityframework-extensions.net/bulk-insert?utm_source=StefH)
+
+[![Dapper Plus](https://raw.githubusercontent.com/StefH/resources/main/sponsor/dapper-plus-sponsor.png)](https://dapper-plus.net/bulk-insert?utm_source=StefH)
