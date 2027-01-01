@@ -18,4 +18,8 @@
     <None Include="..\native\LICENSE;..\native\NOTICE;..\native\CMUDICT-LICENSE" Pack="true" PackagePath="licenses\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.404" PrivateAssets="All" />
+  </ItemGroup>
+
 </Project>

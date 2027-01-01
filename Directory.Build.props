@@ -21,7 +21,6 @@
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Kanti.Net' Or '$(MSBuildProjectName)' == 'Kanti.Native.Windows' Or '$(MSBuildProjectName)' == 'Kanti.Native.Linux'">
     <None Include="$(MSBuildThisFileDirectory)resources\logo.png" Pack="true" PackagePath="/" Link="logo.png" />
     <None Include="$(MSBuildProjectDirectory)\PackageReadme.md" Pack="true" PackagePath="/" Link="PackageReadme.md" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.404" PrivateAssets="All" />
   </ItemGroup>
 
 </Project>

@@ -22,7 +22,7 @@
     <NativeKantiInput Include="$(MSBuildThisFileDirectory)engine\*;$(MSBuildThisFileDirectory)kanti_version.c;$(MSBuildProjectDirectory)\build.*;$(MSBuildProjectDirectory)\*.h" />
     <Content Include="$(MSBuildThisFileDirectory)LICENSE;$(MSBuildThisFileDirectory)NOTICE;$(MSBuildThisFileDirectory)CMUDICT-LICENSE"
          Link="licenses\$(MSBuildProjectName)\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
-         Pack="true" PackagePath="contentFiles/any/any/licenses/$(MSBuildProjectName)/" PackageCopyToOutput="true" BuildAction="None" />
+         Pack="true" PackagePath="licenses/" BuildAction="None" />
   </ItemGroup>
 
   <!-- IntermediateOutputPath can be relative or absolute and is only final after the SDK targets are imported. -->

@@ -4,7 +4,7 @@
 
 ## Usage
 
-Install `Stef.Kanti.Net` and the native package for your platform: `Stef.Kanti.Native.Windows` for Windows x64, `Stef.Kanti.Native.Linux` for Linux x64 (glibc), or both. These are community packages, not official Kanti AI packages.
+Install `Stef.Kanti.Net` and the native package for your platform: `Stef.Kanti.Native.Windows` for Windows x64, `Stef.Kanti.Native.Linux` for Linux x64 and ARM64 (glibc), or both. These are community packages, not official Kanti AI packages.
 
 ```csharp
 using System.IO;
