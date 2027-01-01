@@ -6,8 +6,8 @@ A community .NET wrapper around the [Kanti Tiny](https://github.com/kantiai/kant
 
 ## Examples
 ```csharp
-using PooledBuffer<byte> wav = KantiTts.SynthesizeWav("Your coffee is ready.");   // 24 kHz, 16-bit, mono WAV
-using PooledBuffer<short> pcm = KantiTts.SynthesizePcm("Your coffee is ready.");  // raw samples
+using var wav = KantiTts.SynthesizeWav("Your coffee is ready."); // 24 kHz, 16-bit, mono WAV
+using var pcm = KantiTts.SynthesizePcm("Your coffee is ready."); // raw samples
 ```
 
 The buffers are rented from `ArrayPool<T>.Shared`. Read them through `Span`, `Memory` or `Segment` and dispose them
@@ -52,7 +52,7 @@ On Linux through WSL:
 wsl -e dotnet run --project ConsoleAppKanti -- "Hello from Linux."
 ```
 
-`ConsoleAppKantiUsingNuGet` is the equivalent example using the `0.0.1-preview-01` NuGet packages instead of project references. Once those packages are available on nuget.org, run it with:
+`ConsoleAppKantiUsingNuGet` is the equivalent example using the latest NuGet packages instead of project references.
 
 ```bash
 dotnet run --project ConsoleAppKantiUsingNuGet -- "Your coffee is ready."
