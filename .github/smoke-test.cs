@@ -1,7 +1,7 @@
 #:project ../Kanti.Net/Kanti.Net.csproj
 #:project ../Kanti.Native.Windows/Kanti.Native.Windows.csproj
 #:project ../Kanti.Native.Linux/Kanti.Native.Linux.csproj
-#:package NAudio@2.2.1
+#:package NAudio@3.4.0
 
 // Checks that the native library of this OS loads and speaks. Needs no audio device.
 using System;
