@@ -4,6 +4,7 @@
 #:package NAudio@2.2.1
 
 // Checks that the native library of this OS loads and speaks. Needs no audio device.
+using System;
 using Kanti.Net;
 using NAudio.Wave;
 
@@ -83,6 +84,8 @@ static void TestSpeed(string text)
     {
         throw new InvalidOperationException("WAV and stream synthesis did not use the requested speed.");
     }
+
+    Console.WriteLine("OK: speaking speed");
 }
 
 static async Task TestSpeedIsolationAsync(string text)
@@ -101,5 +104,5 @@ static async Task TestSpeedIsolationAsync(string text)
         throw new InvalidOperationException("Speaking speed was not isolated across concurrent or multi-piece calls.");
     }
 
-    Console.WriteLine("OK: speaking speed");
+    Console.WriteLine("OK: speaking speed isolation");
 }
