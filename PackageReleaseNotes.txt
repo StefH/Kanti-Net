@@ -1,5 +1,5 @@
-# 0.0.1 (31 December 2026)
-- #1 Add initial code [enhancement]
-- #2 Add version method [enhancement]
+# 0.1.0 (02 January 2027)
+- #3 Update metadata for the NuGet packages [enhancement]
+- #4 Add ARM64 [enhancement]
 
 Release history: https://github.com/StefH/Kanti-Net/releases
