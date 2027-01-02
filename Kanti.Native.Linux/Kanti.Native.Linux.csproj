@@ -5,6 +5,7 @@
     <PackageId>Stef.Kanti.Native.Linux</PackageId>
     <Description>Community native Kanti Tiny engine for Linux x64 and ARM64 (glibc), used with Stef.Kanti.Net.</Description>
     <KantiLibrary>libkanti.so</KantiLibrary>
+    <LinuxKantiBuildArm64 Condition="!$([MSBuild]::IsOSPlatform('Windows')) And '$(GITHUB_ACTIONS)' == 'true'">true</LinuxKantiBuildArm64>
   </PropertyGroup>
 
   <Import Project="..\native\Kanti.Native.targets" />
@@ -19,7 +20,6 @@
       <LinuxKantiArm64Check>$(LinuxKantiCommand) linux-arm64 --check</LinuxKantiArm64Check>
       <!-- Windows CI has no WSL distribution. -->
       <LinuxKantiX64Check Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(GITHUB_ACTIONS)' == 'true'">exit 1</LinuxKantiX64Check>
-      <LinuxKantiArm64Check Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(GITHUB_ACTIONS)' == 'true'">exit 1</LinuxKantiArm64Check>
       <LinuxKantiCopyRid>$(RuntimeIdentifier)</LinuxKantiCopyRid>
       <LinuxKantiCopyRid Condition="'$(RuntimeIdentifier)' == '' And $(NETCoreSdkRuntimeIdentifier.EndsWith('-x64'))">linux-x64</LinuxKantiCopyRid>
       <LinuxKantiCopyRid Condition="'$(RuntimeIdentifier)' == '' And $(NETCoreSdkRuntimeIdentifier.EndsWith('-arm64'))">linux-arm64</LinuxKantiCopyRid>
@@ -34,7 +34,7 @@
     <Warning Condition="'$(LinuxKantiX64CheckExitCode)' != '0'" Text="$(KantiLibrary) (linux-x64) is not built: a Linux x64 GCC compiler is unavailable. See README.md." />
   </Target>
 
-  <Target Name="BuildLinuxKantiArm64" DependsOnTargets="SetLinuxKantiBuildProperties" Inputs="@(NativeKantiInput)" Outputs="$(NativeKantiDir)linux-arm64/$(KantiLibrary)">
+  <Target Name="BuildLinuxKantiArm64" DependsOnTargets="SetLinuxKantiBuildProperties" Condition="'$(LinuxKantiBuildArm64)' == 'true'" Inputs="@(NativeKantiInput)" Outputs="$(NativeKantiDir)linux-arm64/$(KantiLibrary)">
     <Exec Command="$(LinuxKantiArm64Check)" IgnoreExitCode="true" Timeout="60000" StandardOutputImportance="low" StandardErrorImportance="low">
       <Output TaskParameter="ExitCode" PropertyName="LinuxKantiArm64CheckExitCode" />
     </Exec>
@@ -49,13 +49,14 @@
       <None Include="$(NativeKantiDir)linux-x64/$(KantiLibrary)" Condition="Exists('$(NativeKantiDir)linux-x64/$(KantiLibrary)')" Link="$(KantiLibrary)" Pack="true" PackagePath="runtimes/linux-x64/native/">
         <CopyToOutputDirectory Condition="'$(LinuxKantiCopyRid)' == 'linux-x64'">PreserveNewest</CopyToOutputDirectory>
       </None>
-      <None Include="$(NativeKantiDir)linux-arm64/$(KantiLibrary)" Condition="Exists('$(NativeKantiDir)linux-arm64/$(KantiLibrary)')" Link="$(KantiLibrary)" Pack="true" PackagePath="runtimes/linux-arm64/native/">
+      <None Include="$(NativeKantiDir)linux-arm64/$(KantiLibrary)" Condition="'$(LinuxKantiBuildArm64)' == 'true' And Exists('$(NativeKantiDir)linux-arm64/$(KantiLibrary)')" Link="$(KantiLibrary)" Pack="true" PackagePath="runtimes/linux-arm64/native/">
         <CopyToOutputDirectory Condition="'$(LinuxKantiCopyRid)' == 'linux-arm64'">PreserveNewest</CopyToOutputDirectory>
       </None>
     </ItemGroup>
   </Target>
 
   <Target Name="CheckNativeKantiForPack" DependsOnTargets="IncludeNativeKanti" BeforeTargets="GenerateNuspec">
+    <Error Condition="'$(LinuxKantiBuildArm64)' != 'true'" Text="Cannot pack $(MSBuildProjectName) outside Linux GitHub Actions: the package requires the CI-built linux-arm64 library. See README.md." />
     <Error Condition="!Exists('$(NativeKantiDir)linux-x64/$(KantiLibrary)') Or !Exists('$(NativeKantiDir)linux-arm64/$(KantiLibrary)')" Text="Cannot pack $(MSBuildProjectName) without both linux-x64 and linux-arm64 $(KantiLibrary). See README.md." />
   </Target>
 
