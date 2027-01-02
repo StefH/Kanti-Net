@@ -32,10 +32,13 @@ public static unsafe partial class KantiTts
     /// </summary>
     public const uint DefaultSeed = 0x5EED1234u;
 
+    /// <summary>The default speaking speed multiplier.</summary>
+    public const float DefaultSpeed = 1.0f;
+
     // The size, in bytes, of the WAVE file header.
     private const int WavHeaderSize = 44;
 
-    // The engine silently drops text which does not fit its phoneme buffer, so long text is spoken in pieces.
+    // Long text is spoken in pieces to stay within the engine's phoneme buffer.
     private const int MaxPieceLength = 200;
 
     // The engine's internal buffers are pooled, so the first call may allocate more memory than subsequent calls.
@@ -58,10 +61,18 @@ public static unsafe partial class KantiTts
     /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
     /// <param name="seed">The engine's random seed, which influences the generated audio. Defaults to <see cref="DefaultSeed"/>.</param>
     /// <returns>A pooled buffer containing the WAV file. Dispose it after use.</returns>
-    public static PooledBuffer<byte> SynthesizeWav(string text, uint seed = DefaultSeed)
+    public static PooledBuffer<byte> SynthesizeWav(string text, uint seed = DefaultSeed) => SynthesizeWav(text, DefaultSpeed, seed);
+
+    /// <summary>Speaks the text at the specified speed and returns a complete WAV file in memory.</summary>
+    /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
+    /// <param name="speed">A finite speed multiplier: 1 is normal, positive values are clamped to 0.5–2, and zero or less means normal speed.</param>
+    /// <param name="seed">The engine's random seed, which influences the generated audio. Defaults to <see cref="DefaultSeed"/>.</param>
+    /// <returns>A pooled buffer containing the WAV file. Dispose it after use.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="speed"/> is not finite.</exception>
+    public static PooledBuffer<byte> SynthesizeWav(string text, float speed, uint seed = DefaultSeed)
     {
-        using var pcm = SynthesizePcm(text, seed);
-        var data = MemoryMarshal.AsBytes(pcm.Span);     // little-endian, as WAV needs: the engine is x64 only
+        using var pcm = SynthesizePcm(text, speed, seed);
+        var data = MemoryMarshal.AsBytes(pcm.Span); // little-endian, as WAV needs: the engine is x64 only
 
         var wav = new PooledBuffer<byte>(WavHeaderSize + data.Length);
         WriteHeader(wav.Extend(WavHeaderSize), data.Length);
@@ -76,11 +87,20 @@ public static unsafe partial class KantiTts
     /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
     /// <param name="destination">The writable stream to receive the WAV file. Writing begins at its current position.</param>
     /// <param name="seed">The engine's random seed, which influences the generated audio. Defaults to <see cref="DefaultSeed"/>.</param>
-    public static void SynthesizeWavToStream(string text, Stream destination, uint seed = DefaultSeed)
+    public static void SynthesizeWavToStream(string text, Stream destination, uint seed = DefaultSeed) =>
+        SynthesizeWavToStream(text, destination, DefaultSpeed, seed);
+
+    /// <summary>Speaks the text at the specified speed and writes a complete WAV file to the stream.</summary>
+    /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
+    /// <param name="destination">The writable stream to receive the WAV file at its current position. It is left open and need not be seekable.</param>
+    /// <param name="speed">A finite speed multiplier: 1 is normal, positive values are clamped to 0.5–2, and zero or less means normal speed.</param>
+    /// <param name="seed">The engine's random seed, which influences the generated audio. Defaults to <see cref="DefaultSeed"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="speed"/> is not finite.</exception>
+    public static void SynthesizeWavToStream(string text, Stream destination, float speed, uint seed = DefaultSeed)
     {
         ArgumentNullException.ThrowIfNull(destination);
 
-        using var pcm = SynthesizePcm(text, seed);
+        using var pcm = SynthesizePcm(text, speed, seed);
         var data = MemoryMarshal.AsBytes(pcm.Span);
 
         Span<byte> header = stackalloc byte[WavHeaderSize];
@@ -93,9 +113,21 @@ public static unsafe partial class KantiTts
     /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
     /// <param name="seed">The engine's random seed, which influences the generated audio. Defaults to <see cref="DefaultSeed"/>.</param>
     /// <returns>A pooled buffer containing 16-bit mono PCM samples at 24 kHz. Dispose it after use.</returns>
-    public static PooledBuffer<short> SynthesizePcm(string text, uint seed = DefaultSeed)
+    public static PooledBuffer<short> SynthesizePcm(string text, uint seed = DefaultSeed) => SynthesizePcm(text, DefaultSpeed, seed);
+
+    /// <summary>Speaks the text at the specified speed and returns the raw samples.</summary>
+    /// <param name="text">The English text to synthesize. It must not be null, empty, or whitespace.</param>
+    /// <param name="speed">A finite speed multiplier: 1 is normal, positive values are clamped to 0.5–2, and zero or less means normal speed.</param>
+    /// <param name="seed">The engine's random seed, which influences the generated audio. Defaults to <see cref="DefaultSeed"/>.</param>
+    /// <returns>A pooled buffer containing 16-bit mono PCM samples at 24 kHz. Dispose it after use.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="speed"/> is not finite.</exception>
+    public static PooledBuffer<short> SynthesizePcm(string text, float speed, uint seed = DefaultSeed)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        if (!float.IsFinite(speed))
+        {
+            throw new ArgumentOutOfRangeException(nameof(speed), speed, "Speed must be finite.");
+        }
 
         var samples = new PooledBuffer<short>(InitialSampleCapacity);
         var handle = GCHandle.Alloc(samples);
@@ -108,7 +140,7 @@ public static unsafe partial class KantiTts
 
                 while (!rest.IsEmpty)
                 {
-                    Speak(NextPiece(ref rest), seed, user);
+                    Speak(NextPiece(ref rest), speed, seed, user);
                 }
             }
 
@@ -130,11 +162,12 @@ public static unsafe partial class KantiTts
         }
     }
 
-    private static void Speak(ReadOnlySpan<char> text, uint seed, nint user)
+    private static void Speak(ReadOnlySpan<char> text, float speed, uint seed, nint user)
     {
         var utf8 = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetByteCount(text) + 1);
         try
         {
+            KantiSpeed(speed);
             var length = Encoding.UTF8.GetBytes(text, utf8);
             utf8[length] = 0;
 
@@ -229,6 +262,10 @@ public static unsafe partial class KantiTts
     [LibraryImport(LibraryName, EntryPoint = "kt_say")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int KantiSay(byte* text, uint seed, delegate* unmanaged[Cdecl]<short*, int, nint, void> sink, nint user);
+
+    [LibraryImport(LibraryName, EntryPoint = "kt_speed")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial void KantiSpeed(float speed);
 
     [LibraryImport(LibraryName, EntryPoint = "kanti_net_version")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]

@@ -19,8 +19,10 @@ The returned buffer is pooled; dispose it when finished and do not use its conte
 
 ```csharp
 using var file = File.Create("coffee.wav");
-KantiTts.SynthesizeWavToStream("Your coffee is ready.", file);
+KantiTts.SynthesizeWavToStream("Your coffee is ready.", file, speed: 1.25f);
 ```
+
+All synthesis methods accept an optional per-call speed multiplier. Normal speed is `1.0f`; positive values are clamped to `0.5f`–`2.0f`, and zero or negative values use normal speed. Non-finite values are rejected.
 
 ## License
 

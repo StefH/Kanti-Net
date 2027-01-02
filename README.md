@@ -9,7 +9,12 @@ A community .NET wrapper around the [Kanti Tiny](https://github.com/kantiai/kant
 ```csharp
 using var wav = KantiTts.SynthesizeWav("Your coffee is ready."); // 24 kHz, 16-bit, mono WAV
 using var pcm = KantiTts.SynthesizePcm("Your coffee is ready."); // raw samples
+using var faster = KantiTts.SynthesizeWav("Your coffee is ready.", speed: 1.25f);
 ```
+
+The optional speed multiplier is available on WAV, PCM and stream synthesis. `1.0f` is normal speed;
+positive values are clamped to `0.5f`–`2.0f`, and zero or negative values use normal speed. Non-finite values are rejected.
+Speed is applied per call and does not change the default for later calls.
 
 The buffers are rented from `ArrayPool<T>.Shared`. Read them through `Span`, `Memory` or `Segment` and dispose them
 when done. Do not use the underlying array beyond `Length`, or after disposing.
@@ -21,7 +26,7 @@ using var file = File.Create("coffee.wav");
 KantiTts.SynthesizeWavToStream("Your coffee is ready.", file);
 ```
 
-# Platforms
+## Platforms
 
 `Kanti.Net.Kanti.Net` contains only managed code. Install the native package(s) for the platforms you target; these are community packages and can be used together.
 
@@ -76,41 +81,22 @@ The native projects compile `native\engine`:
 
 - `Kanti.Native.Windows` can only be built on Windows, with the MSVC C++ build tools
   (Visual Studio workload "Desktop development with C++").
-- `Kanti.Native.Linux` needs glibc GCC compilers for x64 and ARM64. On Windows it uses the default WSL distribution.
-  On Ubuntu x64 install `gcc` and `gcc-aarch64-linux-gnu`; on Ubuntu ARM64 install `gcc` and `gcc-x86-64-linux-gnu`.
-  A regular build can use just the host compiler, but packing requires both architectures.
+- `Kanti.Native.Linux` builds the x64 library using a glibc GCC compiler. On Windows it uses the default WSL distribution.
+  The ARM64 library is built only by GitHub Actions on Linux; it is skipped on Windows and during local Linux builds.
+  Linux CI needs compilers for both architectures: `gcc` and `gcc-aarch64-linux-gnu` on Ubuntu x64, or
+  `gcc` and `gcc-x86-64-linux-gnu` on Ubuntu ARM64. Packing the Linux package requires Linux GitHub Actions
+  and both native libraries; local builds do not produce an ARM64 library for project references.
 
-When a machine cannot build a library, the build warns and leaves it out. `dotnet pack` fails in that case.
+When a machine cannot build a required library, the build warns and leaves it out. `dotnet pack` fails if a required library is unavailable.
 The Linux libraries require a glibc at least as new as the functions used from the compiler's target sysroot, so build
 releases with a sysroot compatible with the oldest distribution you support.
 
 
-## Releasing
-
-The GitHub workflows in `.github\workflows`:
-
-- `build.yml` builds and tests on Linux and Windows, for pull requests and pushes to `main`.
-- `CreateRelease.yml` creates a GitHub release when a `v*.*.*` tag is pushed.
-- `PublishToNuGet.yml` is started by hand and publishes `Stef.Kanti.Net`, `Stef.Kanti.Native.Windows` and `Stef.Kanti.Native.Linux`.
-
-
-Before publishing, update `Version` in `Directory.Build.props` and `PackageReleaseNotes.txt`. The latter is included
-in all three packages' release notes. `Generate-ReleaseNotes.bat` can regenerate it using the `GitHubReleaseNotes`
-tool and `PackageReleaseNotes.template`.
-
-Publishing uses NuGet trusted publishing: add a policy for the repository and `PublishToNuGet.yml` on nuget.org,
-and set the repository secret `NUGET_USER`.
-
-
-## Updating the engine
+## Updating the native engine
 
 `native\update.cmd` (Windows) or `native/update.sh` (Linux) fetches the engine sources and license files from GitHub (needs `git`) and writes the commit
 they come from to `native\COMMIT`. Rebuild afterwards.
 
-```bat
-native\update.cmd              rem latest version
-native\update.cmd <ref>        rem a branch, tag or full commit hash
-```
 
 ## License
 
